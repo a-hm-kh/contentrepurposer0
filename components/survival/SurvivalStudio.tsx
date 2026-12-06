@@ -181,6 +181,35 @@ export function SurvivalStudio() {
     }
   }
 
+
+  async function downloadSceneImage(day: number, scene: number) {
+    if (!selected) return;
+    setBusy(true);
+    setMessage("Generating the vertical image for Day " + day + ", Shot " + scene + "…");
+    try {
+      const response = await fetch(
+        "/api/survival/stories/" + encodeURIComponent(selected.id) + "/days/" + day + "/scenes/" + scene + "/image",
+        { method: "POST" },
+      );
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        throw new Error(payload.error || "Image generation failed.");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "auto-survival-day-" + day + "-scene-" + scene + ".png";
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setMessage("Storyboard image downloaded.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Image generation failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function downloadAudio(type: "day" | "short", number: number) {
     if (!selected) return;
     setBusy(true);
@@ -338,6 +367,7 @@ export function SurvivalStudio() {
                       {selected.scenePacks[String(day.day)].scenes.map((scene) => <div key={scene.scene}>
                         <p className="text-xs font-medium text-neutral-600">Shot {scene.scene} · {scene.purpose} · {scene.camera}</p>
                         <p className="mt-1 text-xs leading-5 text-neutral-500">{scene.visualPrompt}</p>
+                        <button type="button" onClick={() => void downloadSceneImage(day.day, scene.scene)} disabled={busy} className="btn btn-secondary btn-sm mt-2">Generate vertical image</button>
                       </div>)}
                     </div>}
                   </article>)}
