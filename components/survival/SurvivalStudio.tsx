@@ -259,7 +259,10 @@ export function SurvivalStudio() {
           <h2 className="mt-2 text-xl font-semibold tracking-tight text-neutral-950">Create a 100-day survival story</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-500">
             Each story is built in ten saved chapters. Every chapter contains 10 connected days and one Short recap.
-            The long-video script is compiled from those same 100 days.
+            The long-video script is compiled from those same 100 days. Generate three storyboard shots per day, then create vertical images and narration audio on demand.
+          </p>
+          <p className="mt-2 text-xs leading-5 text-neutral-400">
+            Image and speech generation require provider API keys on the deployed server and may incur usage charges. Nothing is generated or published without clicking its control.
           </p>
         </div>
         <form onSubmit={createStory} className="space-y-4">
