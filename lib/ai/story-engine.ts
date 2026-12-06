@@ -12,7 +12,6 @@ import {
   runGroqText,
   runOpenAiText,
   isConfigured,
-  type ProviderError,
 } from "@/lib/ai/providers";
 import type { ProviderName } from "@/lib/types";
 
