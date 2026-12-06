@@ -22,3 +22,7 @@
 ## Current implementation boundary
 
 This change implements five-scene storyboards, two prompt variants per scene, local image intake, and vision-analysis metadata. It does not yet implement local text-to-speech, subtitle timing, FFmpeg rendering, or automatic YouTube publishing. Those remain later stages; publishing must stay manual and user-approved.
+
+## Important architecture note
+
+The existing Next.js story workspace still uses the repository's current Auth.js sign-in and PostgreSQL database for story records. This commit makes the uploaded media itself local-disk-only; it does not yet convert the entire product into a standalone desktop/local-first application. A later phase must remove the hosted account/database dependency and provide a local launcher plus local story metadata storage before calling the whole studio fully local.
