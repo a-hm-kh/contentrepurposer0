@@ -239,6 +239,76 @@ function continuitySnapshot(days: StoryDay[]): string {
   );
 }
 
+
+export interface StoryBlockInput {
+  request: StoryRequest;
+  storyBible?: StoryBible | null;
+  previousDays?: StoryDay[];
+}
+
+export interface StoryBlockResult {
+  storyBible: StoryBible;
+  days: StoryDay[];
+  short: StoryEpisode;
+  episode: number;
+  provider: ProviderName;
+  model: string;
+}
+
+export async function generateStoryBlock(input: StoryBlockInput): Promise<StoryBlockResult> {
+  const premise = clean(input.request.premise);
+  if (premise.length < 20 || premise.length > MAX_PREMISE_LENGTH) {
+    throw new Error("The scenario must be between 20 and 8,000 characters.");
+  }
+  const request: StoryRequest = {
+    ...input.request,
+    premise,
+    language: clean(input.request.language, "English"),
+    tone: clean(input.request.tone, "cinematic, suspenseful, realistic"),
+    setting: clean(input.request.setting),
+    style: clean(input.request.style, "grounded cinematic survival story"),
+    audience: clean(input.request.audience, "general YouTube audience"),
+  };
+  const previousDays = input.previousDays ?? [];
+  const episode = Math.floor(previousDays.length / BATCH_SIZE) + 1;
+  const startDay = previousDays.length + 1;
+  const endDay = startDay + BATCH_SIZE - 1;
+  if (episode > 10 || previousDays.length % BATCH_SIZE !== 0) {
+    throw new Error("A story block can only start after 0, 10, 20…90 completed days.");
+  }
+  const firstBatch = episode === 1;
+  if (!firstBatch && !input.storyBible) {
+    throw new Error("The story bible is required to continue an existing story.");
+  }
+
+  const system = [
+    "You are the continuity writer for the YouTube channel Auto Survival.",
+    "Create realistic, tense, cause-and-effect survival fiction. Return ONLY valid JSON.",
+    firstBatch ? 'Include "storyBible" and "days".' : 'Include "days" only.',
+    "Include exactly 10 days numbered " + startDay + " through " + endDay + ".",
+    "Every day must contain day, title, narration (at least 40 characters), events (string array), resources (object of current quantities/status), injuriesAndHealth (array), continuityNotes (array), visualPrompt.",
+    'Also include "short" with title, hook, narration (at least 100 characters), cliffhanger. It must recap all ten days as one coherent mini-story.',
+    "Continuity rules: respect every established fact; time, geography, weather, character locations, injuries, fatigue, supplies, food, water, tools and relationships change logically. Resources only change through explained events. Injuries need plausible treatment and recovery. Characters cannot know undiscovered facts. Each day advances the story. No convenient coincidences or unexplained rescues. Preserve characters.",
+    "Use language " + request.language + ", tone " + request.tone + ", visual style " + request.style + ", audience " + request.audience + ". Spoken-video narration, no stage directions. End the block with a meaningful development.",
+  ].join("\n");
+
+  const state = firstBatch
+    ? "PREMISE: " + premise + "\nSETTING: " + (request.setting || "Choose a plausible specific setting.")
+    : "Continue the SAME story. Do not restart or repeat earlier days.\nSTORY BIBLE:\n" +
+      JSON.stringify(input.storyBible) + "\nPREVIOUS CANONICAL DAYS:\n" +
+      continuitySnapshot(previousDays) + "\nPREMISE: " + premise;
+
+  const generated = await generateJson(system, state);
+  const bible = firstBatch ? normalizeBible(generated.data.storyBible, request) : input.storyBible!;
+  const rawDays = Array.isArray(generated.data.days) ? generated.data.days : [];
+  if (rawDays.length !== BATCH_SIZE) {
+    throw new Error("The model returned " + rawDays.length + " days; exactly 10 are required.");
+  }
+  const days = rawDays.map((day, index) => normalizeDay(day, startDay + index));
+  const short = normalizeEpisode(generated.data.short, episode);
+  return { storyBible: bible, days, short, episode, provider: generated.provider, model: generated.model };
+}
+
 /**
  * Produces exactly 100 daily story entries and ten Shorts recaps.
  * The daily entries are the source of truth; the long video is compiled from
