@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/db";
-import { generateDayScenePack, type StoryBible, type StoryDay, type StoryDayScenePack } from "@/lib/ai/story-engine";
+import { generateDayScenePack, type StoryBible, type StoryDay } from "@/lib/ai/story-engine";
 import { checkRateLimit, clientKeyFrom } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
