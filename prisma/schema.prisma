@@ -36,6 +36,7 @@ model User {
   auditLogs     AuditLog[]
   brandVoice    BrandVoice?
   savedItems    SavedItem[]
+  survivalStories SurvivalStory[]
 
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
@@ -346,6 +347,41 @@ model WeeklyPlan {
 
   @@index([userId])
   @@index([createdAt])
+}
+
+
+enum SurvivalStoryStatus {
+  GENERATING
+  IN_PROGRESS
+  COMPLETED
+}
+
+model SurvivalStory {
+  id          String              @id @default(cuid())
+  userId      String
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title       String
+  premise     String              @db.Text
+  language    String              @default("English")
+  tone        String              @default("cinematic, suspenseful, realistic")
+  setting     String?             @db.Text
+  style       String              @default("grounded cinematic survival story")
+  audience    String              @default("general YouTube audience")
+  status      SurvivalStoryStatus @default(GENERATING)
+  currentDay  Int                 @default(0)
+
+  storyBible  Json?
+  days        Json                @default("[]")
+  shorts      Json                @default("[]")
+  provider    String?
+  model       String?
+
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([userId, updatedAt])
+  @@index([status])
 }
 
 // ========================================
