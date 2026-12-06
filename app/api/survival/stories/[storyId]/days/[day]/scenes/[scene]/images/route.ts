@@ -123,7 +123,7 @@ export async function POST(
   if (!ALLOWED_TYPES.has(file.type)) return NextResponse.json({ ok: false, error: "Only PNG, JPEG and WebP images are supported." }, { status: 415 });
   if (file.size < 1 || file.size > MAX_IMAGE_BYTES) return NextResponse.json({ ok: false, error: "Image must be smaller than 10 MB." }, { status: 413 });
 
-  const apiKey = process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim();
+  if (process.env.AUTO_SURVIVAL_ENABLE_GEMINI_VISION !== "true") {\n    return NextResponse.json({ ok: false, error: "Image understanding is disabled by default. Enable AUTO_SURVIVAL_ENABLE_GEMINI_VISION only after checking your Gemini API free-tier quota and billing settings." }, { status: 503 });\n  }\n  const apiKey = process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim();
   if (!apiKey) return NextResponse.json({ ok: false, error: "Set GEMINI_API_KEY locally to enable image understanding. No paid image-generation API is used." }, { status: 503 });
 
   try {
