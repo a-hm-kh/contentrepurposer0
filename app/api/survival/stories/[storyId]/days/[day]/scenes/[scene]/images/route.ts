@@ -105,7 +105,11 @@ export async function POST(
     return NextResponse.json({ ok: false, error: "Invalid day or scene number." }, { status: 400 });
   }
 
-  if (process.env.AUTO_SURVIVAL_LOCAL_MEDIA !== "true") {\n    return NextResponse.json({ ok: false, error: "Local media storage is disabled. Set AUTO_SURVIVAL_LOCAL_MEDIA=true when running the studio on your own computer." }, { status: 503 });\n  }\n\n  const story = await prisma.survivalStory.findFirst({ where: { id: storyId, userId } });
+  if (process.env.AUTO_SURVIVAL_LOCAL_MEDIA !== "true") {
+    return NextResponse.json({ ok: false, error: "Local media storage is disabled. Set AUTO_SURVIVAL_LOCAL_MEDIA=true when running the studio on your own computer." }, { status: 503 });
+  }
+
+  const story = await prisma.survivalStory.findFirst({ where: { id: storyId, userId } });
   if (!story) return NextResponse.json({ ok: false, error: "Story not found." }, { status: 404 });
   if (day > story.currentDay) return NextResponse.json({ ok: false, error: "Generate this story day first." }, { status: 409 });
 
@@ -123,7 +127,10 @@ export async function POST(
   if (!ALLOWED_TYPES.has(file.type)) return NextResponse.json({ ok: false, error: "Only PNG, JPEG and WebP images are supported." }, { status: 415 });
   if (file.size < 1 || file.size > MAX_IMAGE_BYTES) return NextResponse.json({ ok: false, error: "Image must be smaller than 10 MB." }, { status: 413 });
 
-  if (process.env.AUTO_SURVIVAL_ENABLE_GEMINI_VISION !== "true") {\n    return NextResponse.json({ ok: false, error: "Image understanding is disabled by default. Enable AUTO_SURVIVAL_ENABLE_GEMINI_VISION only after checking your Gemini API free-tier quota and billing settings." }, { status: 503 });\n  }\n  const apiKey = process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim();
+  if (process.env.AUTO_SURVIVAL_ENABLE_GEMINI_VISION !== "true") {
+    return NextResponse.json({ ok: false, error: "Image understanding is disabled by default. Enable AUTO_SURVIVAL_ENABLE_GEMINI_VISION only after checking your Gemini API free-tier quota and billing settings." }, { status: 503 });
+  }
+  const apiKey = process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim();
   if (!apiKey) return NextResponse.json({ ok: false, error: "Set GEMINI_API_KEY locally to enable image understanding. No paid image-generation API is used." }, { status: 503 });
 
   try {
