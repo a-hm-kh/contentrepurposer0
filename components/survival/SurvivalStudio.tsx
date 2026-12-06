@@ -23,6 +23,20 @@ interface StoryDay {
   visualPrompt: string;
 }
 
+interface StoryScene {
+  scene: number;
+  purpose: string;
+  narrationExcerpt: string;
+  visualPrompt: string;
+  camera: string;
+  continuityAnchor: string;
+}
+
+interface StoryScenePack {
+  day: number;
+  scenes: StoryScene[];
+}
+
 interface StoryShort {
   episode: number;
   startDay: number;
@@ -44,6 +58,7 @@ interface StoryDetail extends StorySummary {
   } | null;
   days: StoryDay[];
   shorts: StoryShort[];
+  scenePacks: Record<string, StoryScenePack>;
 }
 
 interface ApiError {
@@ -137,6 +152,59 @@ export function SurvivalStudio() {
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not continue the story.");
       await loadStories();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+
+  async function generateScenes(day: StoryDay) {
+    if (!selected) return;
+    setBusy(true);
+    setMessage("Building three continuity-matched shots for Day " + day.day + "…");
+    try {
+      const response = await fetch(
+        "/api/survival/stories/" + encodeURIComponent(selected.id) + "/days/" + day.day + "/scenes",
+        { method: "POST" },
+      );
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || "Storyboard generation failed.");
+      setSelected({
+        ...selected,
+        scenePacks: { ...(selected.scenePacks || {}), [String(day.day)]: payload.scenePack as StoryScenePack },
+      });
+      setMessage("Three storyboard prompts saved for Day " + day.day + ".");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Storyboard generation failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function downloadAudio(type: "day" | "short", number: number) {
+    if (!selected) return;
+    setBusy(true);
+    setMessage("Generating narration audio…");
+    try {
+      const response = await fetch("/api/survival/stories/" + encodeURIComponent(selected.id) + "/audio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type, number }),
+      });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        throw new Error(payload.error || "Audio generation failed.");
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "auto-survival-" + type + "-" + number + ".mp3";
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setMessage("Narration audio downloaded.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Audio generation failed.");
     } finally {
       setBusy(false);
     }
@@ -248,6 +316,7 @@ export function SurvivalStudio() {
                     <p className="mt-3 text-xs font-medium text-neutral-500">{short.hook}</p>
                     <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-neutral-700">{short.narration}</p>
                     <p className="mt-2 text-xs text-neutral-500">Cliffhanger: {short.cliffhanger}</p>
+                    <button type="button" onClick={() => void downloadAudio("short", short.episode)} disabled={busy} className="btn btn-secondary btn-sm mt-3">Download Short audio</button>
                   </details>)}
                 </div>
               </div>
@@ -258,6 +327,19 @@ export function SurvivalStudio() {
                     <h4 className="text-xs font-semibold text-neutral-800">Day {day.day} — {day.title}</h4>
                     <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-neutral-600">{day.narration}</p>
                     {day.continuityNotes.length > 0 && <p className="mt-2 text-xs leading-5 text-neutral-400">Continuity: {day.continuityNotes.join(" · ")}</p>}
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <button type="button" onClick={() => void generateScenes(day)} disabled={busy} className="btn btn-secondary btn-sm">
+                        {selected.scenePacks?.[String(day.day)] ? "Regenerate storyboard" : "Generate 3 scene prompts"}
+                      </button>
+                      <button type="button" onClick={() => void downloadAudio("day", day.day)} disabled={busy} className="btn btn-secondary btn-sm">Download narration audio</button>
+                    </div>
+                    {selected.scenePacks?.[String(day.day)] && <div className="mt-3 space-y-2 rounded-lg bg-neutral-50 p-3">
+                      <p className="text-xs font-semibold text-neutral-700">Storyboard · 3 shots</p>
+                      {selected.scenePacks[String(day.day)].scenes.map((scene) => <div key={scene.scene}>
+                        <p className="text-xs font-medium text-neutral-600">Shot {scene.scene} · {scene.purpose} · {scene.camera}</p>
+                        <p className="mt-1 text-xs leading-5 text-neutral-500">{scene.visualPrompt}</p>
+                      </div>)}
+                    </div>}
                   </article>)}
                 </div>
               </div>
