@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ ok: true, story: updated }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    await prisma.survivalStory.update({ where: { id: story.id }, data: { status: "DRAFT" as never } }).catch(() => undefined);
+    await prisma.survivalStory.update({ where: { id: story.id }, data: { status: "DRAFT" } }).catch(() => undefined);
     console.error("[api/survival/stories] first block failed:", error);
     return NextResponse.json(
       { ok: false, storyId: story.id, error: error instanceof Error ? error.message : "Story generation failed. You can retry." },
