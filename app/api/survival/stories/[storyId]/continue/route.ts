@@ -4,15 +4,23 @@ import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/db";
 import { generateStoryBlock, type StoryBible, type StoryDay, type StoryRequest, type StoryEpisode } from "@/lib/ai/story-engine";
+import { checkRateLimit, clientKeyFrom } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function POST(
-  _req: Request,
+  req: Request,
   context: { params: Promise<{ storyId: string }> },
 ) {
+  const limit = checkRateLimit(clientKeyFrom(req.headers));
+  if (!limit.ok) {
+    return NextResponse.json(
+      { ok: false, error: "Too many story requests. Try again in " + limit.retryAfterSeconds + " seconds." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } },
+    );
+  }
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return NextResponse.json({ ok: false, error: "Sign in to continue this story." }, { status: 401 });
