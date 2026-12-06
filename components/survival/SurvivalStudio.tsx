@@ -187,7 +187,7 @@ export function SurvivalStudio() {
   function downloadScenePrompt(day: number, scene: StoryScene) {
     const prompt = [
       "AUTO SURVIVAL — NANO BANANA IMAGE PROMPT",
-      "Day " + day + " · Shot " + scene.scene + " · " + scene.purpose,
+      "Day " + day + " · Scene " + scene.scene + " · " + scene.purpose,
       "",
       "VISUAL PROMPT:",
       scene.visualPrompt,
@@ -364,11 +364,11 @@ export function SurvivalStudio() {
                     {day.continuityNotes.length > 0 && <p className="mt-2 text-xs leading-5 text-neutral-400">Continuity: {day.continuityNotes.join(" · ")}</p>}
                     <div className="mt-3 flex flex-wrap gap-2">
                       <button type="button" onClick={() => void generateScenes(day)} disabled={busy} className="btn btn-secondary btn-sm">
-                        {selected.scenePacks?.[String(day.day)] ? "Regenerate storyboard" : "Generate 3 scene prompts"}
+                        {selected.scenePacks?.[String(day.day)] ? "Regenerate storyboard" : "Generate 5 scene prompts"}
                       </button>
                     </div>
                     {selected.scenePacks?.[String(day.day)] && <div className="mt-3 space-y-2 rounded-lg bg-neutral-50 p-3">
-                      <p className="text-xs font-semibold text-neutral-700">Storyboard · 3 shots</p>
+                      <p className="text-xs font-semibold text-neutral-700">Storyboard · 5 scenes</p>
                       {selected.scenePacks[String(day.day)].scenes.map((scene) => <div key={scene.scene}>
                         <p className="text-xs font-medium text-neutral-600">Shot {scene.scene} · {scene.purpose} · {scene.camera}</p>
                         <p className="mt-1 text-xs leading-5 text-neutral-500">{scene.visualPrompt}</p>
