@@ -262,7 +262,7 @@ export function SurvivalStudio() {
           <h2 className="mt-2 text-xl font-semibold tracking-tight text-neutral-950">Create a 100-day survival story</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-500">
             Each story is built in ten saved chapters. Every chapter contains 10 connected days and one Short recap.
-            The long-video script is compiled from those same 100 days. Generate three storyboard shots per day, then create vertical images and narration audio on demand.
+            The long-video script is compiled from those same 100 days. Generate five storyboard scenes per day. Each scene needs at least two Google Flow images before its audio and editing stage can proceed.
           </p>
           <p className="mt-2 text-xs leading-5 text-neutral-400">
             Zero-cost workflow: story and storyboard text use your configured free-tier text provider; images are generated manually with Nano Banana. No paid image or speech service is called here.
@@ -359,7 +359,7 @@ export function SurvivalStudio() {
                 <h3 className="mb-2 text-sm font-semibold text-neutral-900">Daily story · {selected.days.length} days</h3>
                 <div className="max-h-[34rem] space-y-3 overflow-y-auto pr-1">
                   {selected.days.map((day) => <article key={day.day} className="rounded-xl border border-neutral-100 p-3">
-                    <h4 className="text-xs font-semibold text-neutral-800">Day {day.day} — {day.title}</h4>
+                    <h4 className="text-xs font-semibold text-neutral-800">Day {day.day} — {day.title}</h4>\n                    <p className="mt-1 text-xs text-neutral-500">Visual readiness: {selected.scenePacks?.[String(day.day)]?.scenes.filter((scene) => (scene.images?.length || 0) >= 2).length || 0}/5 scenes complete · 10 images minimum</p>
                     <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-neutral-600">{day.narration}</p>
                     {day.continuityNotes.length > 0 && <p className="mt-2 text-xs leading-5 text-neutral-400">Continuity: {day.continuityNotes.join(" · ")}</p>}
                     <div className="mt-3 flex flex-wrap gap-2">
