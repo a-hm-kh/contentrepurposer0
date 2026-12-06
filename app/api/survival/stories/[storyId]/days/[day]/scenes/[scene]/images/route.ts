@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/db";
 import type { StoryDayScenePack } from "@/lib/ai/story-engine";
@@ -114,7 +115,7 @@ export async function POST(
   if (day > story.currentDay) return NextResponse.json({ ok: false, error: "Generate this story day first." }, { status: 409 });
 
   const packs = (story.scenePacks && typeof story.scenePacks === "object" && !Array.isArray(story.scenePacks)
-    ? story.scenePacks : {}) as Record<string, StoryDayScenePack>;
+    ? story.scenePacks : {}) as unknown as Record<string, StoryDayScenePack>;
   const pack = packs[String(day)];
   const scene = pack?.scenes?.find((item) => item.scene === sceneNumber);
   if (!scene) return NextResponse.json({ ok: false, error: "Generate this day's storyboard first." }, { status: 409 });
@@ -170,7 +171,7 @@ export async function POST(
     };
     await prisma.survivalStory.update({
       where: { id: story.id },
-      data: { scenePacks: { ...packs, [String(day)]: nextPack } },
+      data: { scenePacks: { ...packs, [String(day)]: nextPack } as unknown as Prisma.InputJsonValue },
     });
 
     return NextResponse.json({ ok: true, image }, { headers: { "Cache-Control": "no-store" } });
