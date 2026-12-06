@@ -105,7 +105,7 @@ export async function POST(
     return NextResponse.json({ ok: false, error: "Invalid day or scene number." }, { status: 400 });
   }
 
-  const story = await prisma.survivalStory.findFirst({ where: { id: storyId, userId } });
+  if (process.env.AUTO_SURVIVAL_LOCAL_MEDIA !== "true") {\n    return NextResponse.json({ ok: false, error: "Local media storage is disabled. Set AUTO_SURVIVAL_LOCAL_MEDIA=true when running the studio on your own computer." }, { status: 503 });\n  }\n\n  const story = await prisma.survivalStory.findFirst({ where: { id: storyId, userId } });
   if (!story) return NextResponse.json({ ok: false, error: "Story not found." }, { status: 404 });
   if (day > story.currentDay) return NextResponse.json({ ok: false, error: "Generate this story day first." }, { status: 409 });
 
