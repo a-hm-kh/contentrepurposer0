@@ -37,6 +37,7 @@ interface StoryScene {
 interface StoryScenePack {
   day: number;
   scenes: StoryScene[];
+  audioPlan?: { status: string; createdAt: string };
 }
 
 interface StoryShort {
