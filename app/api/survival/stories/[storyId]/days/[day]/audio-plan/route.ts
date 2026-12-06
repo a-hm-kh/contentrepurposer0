@@ -47,7 +47,7 @@ export async function POST(
   if (!story) return NextResponse.json({ ok: false, error: "Story not found." }, { status: 404 });
 
   const packs = (story.scenePacks && typeof story.scenePacks === "object" && !Array.isArray(story.scenePacks)
-    ? story.scenePacks : {}) as Record<string, StoryDayScenePack & { audioPlan?: unknown }>;
+    ? story.scenePacks : {}) as unknown as Record<string, StoryDayScenePack & { audioPlan?: unknown }>;
   const pack = packs[String(day)] as (StoryDayScenePack & { audioPlan?: unknown }) | undefined;
   if (!pack || pack.scenes.length !== 5) {
     return NextResponse.json({ ok: false, error: "Generate all five storyboard scenes first." }, { status: 409 });
@@ -95,7 +95,7 @@ export async function POST(
   await prisma.survivalStory.update({
     where: { id: story.id },
     data: {
-      scenePacks: { ...packs, [String(day)]: nextPack } as Prisma.InputJsonValue,
+      scenePacks: { ...packs, [String(day)]: nextPack } as unknown as Prisma.InputJsonValue,
     },
   });
 
