@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth/config";
 const NAV = [
   { href: "/dashboard", label: "Studio" },
   { href: "/dashboard/library", label: "Library" },
+  { href: "/dashboard/survival", label: "Auto Survival" },
   { href: "/dashboard/voice", label: "Brand voice" },
   { href: "/weekly-plan", label: "Weekly plan" },
 ];
