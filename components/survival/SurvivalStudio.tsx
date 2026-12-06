@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { SceneImageUploader, type SceneImageRecord } from "@/components/survival/SceneImageUploader";
 
 interface StorySummary {
   id: string;
@@ -30,6 +31,7 @@ interface StoryScene {
   visualPrompt: string;
   camera: string;
   continuityAnchor: string;
+  images?: SceneImageRecord[];
 }
 
 interface StoryScenePack {
@@ -371,6 +373,31 @@ export function SurvivalStudio() {
                         <p className="text-xs font-medium text-neutral-600">Shot {scene.scene} · {scene.purpose} · {scene.camera}</p>
                         <p className="mt-1 text-xs leading-5 text-neutral-500">{scene.visualPrompt}</p>
                         <button type="button" onClick={() => downloadScenePrompt(day.day, scene)} className="btn btn-secondary btn-sm mt-2">Download Nano Banana prompt</button>
+                        <SceneImageUploader
+                          storyId={selected.id}
+                          day={day.day}
+                          scene={scene.scene}
+                          images={scene.images || []}
+                          onUploaded={(images) => {
+                            setSelected((current) => {
+                              if (!current) return current;
+                              const currentPack = current.scenePacks[String(day.day)];
+                              if (!currentPack) return current;
+                              return {
+                                ...current,
+                                scenePacks: {
+                                  ...current.scenePacks,
+                                  [String(day.day)]: {
+                                    ...currentPack,
+                                    scenes: currentPack.scenes.map((item) =>
+                                      item.scene === scene.scene ? { ...item, images } : item,
+                                    ),
+                                  },
+                                },
+                              };
+                            });
+                          }}
+                        />
                       </div>)}
                     </div>}
                   </article>)}
