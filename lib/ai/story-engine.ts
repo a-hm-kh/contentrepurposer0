@@ -336,7 +336,7 @@ export async function generateDayScenePack(input: {
   const system = [
     "You are a film storyboard artist for a realistic survival-story YouTube channel.",
     "Return only valid JSON with a scenes array containing exactly 3 scenes.",
-    "Each scene must contain: scene (1, 2, or 3), purpose, narrationExcerpt, visualPrompt, camera, continuityAnchor.",
+    "Each scene must contain: scene (1, 2, 3, 4, or 5), purpose, narrationExcerpt, visualPrompt, camera, continuityAnchor.",
     "The three shots must cover the day's beginning, key action, and consequence/end beat in chronological order.",
     "Keep the exact same character identities, clothing, hair, age appearance, injuries, carried objects, weather, location and time progression.",
     "Never add characters or props that are not established. Do not depict impossible physics or supernatural elements.",
@@ -346,17 +346,17 @@ export async function generateDayScenePack(input: {
   const user = "STORY BIBLE:\n" + JSON.stringify(input.storyBible) +
     "\nCANONICAL DAY:\n" + JSON.stringify(input.day) +
     "\nNarration language: " + input.language +
-    "\nCreate exactly three visually distinct but continuity-consistent cinematic shots.";
+    "\nCreate exactly five visually distinct but continuity-consistent cinematic scenes. Each scene is a distinct beat in the day and must be visually filmable.";
   const generated = await generateJson(system, user);
   const rawScenes = Array.isArray(generated.data.scenes) ? generated.data.scenes : [];
-  if (rawScenes.length !== 3) throw new Error("The storyboard model must return exactly three scenes.");
+  if (rawScenes.length !== 5) throw new Error("The storyboard model must return exactly five scenes.");
   const scenes = rawScenes.map((value, index) => {
     const raw = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
     const visualPrompt = clean(raw.visualPrompt);
     if (visualPrompt.length < 30) throw new Error("A scene visual prompt is incomplete.");
     return {
       scene: index + 1,
-      purpose: clean(raw.purpose, ["Opening", "Key action", "Consequence"][index]),
+      purpose: clean(raw.purpose, ["Opening", "Resource search", "Key action", "Complication", "Consequence"][index]),
       narrationExcerpt: clean(raw.narrationExcerpt),
       visualPrompt,
       camera: clean(raw.camera, "Cinematic medium shot"),
