@@ -13,6 +13,19 @@ function text(value: unknown, fallback = ""): string {
   return typeof value === "string" ? value.trim() : fallback;
 }
 
+
+export async function GET() {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) return NextResponse.json({ ok: false, error: "Sign in to view your stories." }, { status: 401 });
+  const stories = await prisma.survivalStory.findMany({
+    where: { userId },
+    orderBy: { updatedAt: "desc" },
+    select: { id: true, title: true, premise: true, status: true, currentDay: true, createdAt: true, updatedAt: true },
+  });
+  return NextResponse.json({ ok: true, stories }, { headers: { "Cache-Control": "no-store" } });
+}
+
 export async function POST(req: NextRequest) {
   const session = await auth();
   const userId = session?.user?.id;
