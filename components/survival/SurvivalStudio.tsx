@@ -182,61 +182,62 @@ export function SurvivalStudio() {
   }
 
 
-  async function downloadSceneImage(day: number, scene: number) {
-    if (!selected) return;
-    setBusy(true);
-    setMessage("Generating the vertical image for Day " + day + ", Shot " + scene + "…");
-    try {
-      const response = await fetch(
-        "/api/survival/stories/" + encodeURIComponent(selected.id) + "/days/" + day + "/scenes/" + scene + "/image",
-        { method: "POST" },
-      );
-      if (!response.ok) {
-        const payload = await response.json().catch(() => ({}));
-        throw new Error(payload.error || "Image generation failed.");
-      }
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = "auto-survival-day-" + day + "-scene-" + scene + ".png";
-      anchor.click();
-      URL.revokeObjectURL(url);
-      setMessage("Storyboard image downloaded.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Image generation failed.");
-    } finally {
-      setBusy(false);
-    }
+  function downloadScenePrompt(day: number, scene: StoryScene) {
+    const prompt = [
+      "AUTO SURVIVAL — NANO BANANA IMAGE PROMPT",
+      "Day " + day + " · Shot " + scene.scene + " · " + scene.purpose,
+      "",
+      "VISUAL PROMPT:",
+      scene.visualPrompt,
+      "",
+      "CONTINUITY ANCHOR:",
+      scene.continuityAnchor,
+      "",
+      "CAMERA:",
+      scene.camera,
+      "",
+      "NARRATION CONTEXT:",
+      scene.narrationExcerpt,
+      "",
+      "Keep all established character appearances, clothing, injuries, props, weather and location details consistent with the previous images. Do not add text, captions, logos or watermarks.",
+    ].join("\n");
+    const blob = new Blob(["\\ufeff" + prompt], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "auto-survival-day-" + day + "-shot-" + scene.scene + "-prompt.txt";
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setMessage("Nano Banana prompt downloaded. Paste it into your free image model.");
   }
 
-  async function downloadAudio(type: "day" | "short", number: number) {
+  function downloadAllScenePrompts() {
     if (!selected) return;
-    setBusy(true);
-    setMessage("Generating narration audio…");
-    try {
-      const response = await fetch("/api/survival/stories/" + encodeURIComponent(selected.id) + "/audio", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type, number }),
-      });
-      if (!response.ok) {
-        const payload = await response.json().catch(() => ({}));
-        throw new Error(payload.error || "Audio generation failed.");
-      }
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = "auto-survival-" + type + "-" + number + ".mp3";
-      anchor.click();
-      URL.revokeObjectURL(url);
-      setMessage("Narration audio downloaded.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Audio generation failed.");
-    } finally {
-      setBusy(false);
+    const sections = Object.values(selected.scenePacks || {})
+      .sort((a, b) => a.day - b.day)
+      .flatMap((pack) => pack.scenes.map((scene) => [
+        "DAY " + pack.day + " — SHOT " + scene.scene + " — " + scene.purpose,
+        "VISUAL PROMPT:",
+        scene.visualPrompt,
+        "CONTINUITY ANCHOR:",
+        scene.continuityAnchor,
+        "CAMERA:",
+        scene.camera,
+        "NARRATION:",
+        scene.narrationExcerpt,
+      ].join("\n")));
+    if (!sections.length) {
+      setMessage("Generate storyboard prompts for at least one day first.");
+      return;
     }
+    const blob = new Blob(["\\ufeffAUTO SURVIVAL — NANO BANANA PROMPT PACK\n\n" + sections.join("\n\n------------------------------\n\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "auto-survival-" + selected.id + "-nano-banana-prompts.txt";
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setMessage("All generated scene prompts downloaded.");
   }
 
   function downloadLongScript() {
@@ -262,7 +263,7 @@ export function SurvivalStudio() {
             The long-video script is compiled from those same 100 days. Generate three storyboard shots per day, then create vertical images and narration audio on demand.
           </p>
           <p className="mt-2 text-xs leading-5 text-neutral-400">
-            Image and speech generation require provider API keys on the deployed server and may incur usage charges. Nothing is generated or published without clicking its control.
+            Zero-cost workflow: story and storyboard text use your configured free-tier text provider; images are generated manually with Nano Banana. No paid image or speech service is called here.
           </p>
         </div>
         <form onSubmit={createStory} className="space-y-4">
@@ -332,7 +333,8 @@ export function SurvivalStudio() {
                 <div><h2 className="text-lg font-semibold text-neutral-950">{selected.title}</h2>
                   <p className="mt-1 text-xs text-neutral-400">{selected.currentDay} of 100 days · {statusLabel(selected.status)}</p></div>
                 <div className="flex gap-2">
-                  <button type="button" onClick={downloadLongScript} disabled={!selected.days.length} className="btn btn-secondary btn-sm">Export script</button>
+                  <button type="button" onClick={downloadLongScript} disabled={!selected.days.length} className="btn btn-secondary btn-sm">Export long script</button>
+                  <button type="button" onClick={downloadAllScenePrompts} disabled={!Object.keys(selected.scenePacks || {}).length} className="btn btn-secondary btn-sm">Export Nano Banana prompts</button>
                   {selected.currentDay < 100 && <button type="button" onClick={() => void continueStory()} disabled={busy || selected.status === "GENERATING"} className="btn btn-primary btn-sm">Generate next 10</button>}
                 </div>
               </div>
@@ -348,7 +350,6 @@ export function SurvivalStudio() {
                     <p className="mt-3 text-xs font-medium text-neutral-500">{short.hook}</p>
                     <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-neutral-700">{short.narration}</p>
                     <p className="mt-2 text-xs text-neutral-500">Cliffhanger: {short.cliffhanger}</p>
-                    <button type="button" onClick={() => void downloadAudio("short", short.episode)} disabled={busy} className="btn btn-secondary btn-sm mt-3">Download Short audio</button>
                   </details>)}
                 </div>
               </div>
@@ -363,14 +364,13 @@ export function SurvivalStudio() {
                       <button type="button" onClick={() => void generateScenes(day)} disabled={busy} className="btn btn-secondary btn-sm">
                         {selected.scenePacks?.[String(day.day)] ? "Regenerate storyboard" : "Generate 3 scene prompts"}
                       </button>
-                      <button type="button" onClick={() => void downloadAudio("day", day.day)} disabled={busy} className="btn btn-secondary btn-sm">Download narration audio</button>
                     </div>
                     {selected.scenePacks?.[String(day.day)] && <div className="mt-3 space-y-2 rounded-lg bg-neutral-50 p-3">
                       <p className="text-xs font-semibold text-neutral-700">Storyboard · 3 shots</p>
                       {selected.scenePacks[String(day.day)].scenes.map((scene) => <div key={scene.scene}>
                         <p className="text-xs font-medium text-neutral-600">Shot {scene.scene} · {scene.purpose} · {scene.camera}</p>
                         <p className="mt-1 text-xs leading-5 text-neutral-500">{scene.visualPrompt}</p>
-                        <button type="button" onClick={() => void downloadSceneImage(day.day, scene.scene)} disabled={busy} className="btn btn-secondary btn-sm mt-2">Generate vertical image</button>
+                        <button type="button" onClick={() => downloadScenePrompt(day.day, scene)} className="btn btn-secondary btn-sm mt-2">Download Nano Banana prompt</button>
                       </div>)}
                     </div>}
                   </article>)}
