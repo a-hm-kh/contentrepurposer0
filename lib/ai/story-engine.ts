@@ -335,9 +335,9 @@ export async function generateDayScenePack(input: {
 }): Promise<StoryDayScenePack> {
   const system = [
     "You are a film storyboard artist for a realistic survival-story YouTube channel.",
-    "Return only valid JSON with a scenes array containing exactly 3 scenes.",
+    "Return only valid JSON with a scenes array containing exactly 5 scenes.",
     "Each scene must contain: scene (1, 2, 3, 4, or 5), purpose, narrationExcerpt, visualPrompt, camera, continuityAnchor.",
-    "The three shots must cover the day's beginning, key action, and consequence/end beat in chronological order.",
+    "The five scenes must cover the day's opening, resource search, key action, complication, and consequence in chronological order.",
     "Keep the exact same character identities, clothing, hair, age appearance, injuries, carried objects, weather, location and time progression.",
     "Never add characters or props that are not established. Do not depict impossible physics or supernatural elements.",
     "Write visual prompts in English for broad image-model compatibility, but narrationExcerpt in the requested language.",
