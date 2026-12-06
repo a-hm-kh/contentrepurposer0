@@ -351,6 +351,7 @@ model WeeklyPlan {
 
 
 enum SurvivalStoryStatus {
+  DRAFT
   GENERATING
   IN_PROGRESS
   COMPLETED
