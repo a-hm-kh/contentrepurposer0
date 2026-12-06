@@ -309,6 +309,69 @@ export async function generateStoryBlock(input: StoryBlockInput): Promise<StoryB
   return { storyBible: bible, days, short, episode, provider: generated.provider, model: generated.model };
 }
 
+
+export interface StoryScene {
+  scene: number;
+  purpose: string;
+  narrationExcerpt: string;
+  visualPrompt: string;
+  camera: string;
+  continuityAnchor: string;
+}
+
+export interface StoryDayScenePack {
+  day: number;
+  scenes: StoryScene[];
+  generatedAt: string;
+  provider: ProviderName;
+  model: string;
+}
+
+export async function generateDayScenePack(input: {
+  storyBible: StoryBible;
+  day: StoryDay;
+  style: string;
+  language: string;
+}): Promise<StoryDayScenePack> {
+  const system = [
+    "You are a film storyboard artist for a realistic survival-story YouTube channel.",
+    "Return only valid JSON with a scenes array containing exactly 3 scenes.",
+    "Each scene must contain: scene (1, 2, or 3), purpose, narrationExcerpt, visualPrompt, camera, continuityAnchor.",
+    "The three shots must cover the day's beginning, key action, and consequence/end beat in chronological order.",
+    "Keep the exact same character identities, clothing, hair, age appearance, injuries, carried objects, weather, location and time progression.",
+    "Never add characters or props that are not established. Do not depict impossible physics or supernatural elements.",
+    "Write visual prompts in English for broad image-model compatibility, but narrationExcerpt in the requested language.",
+    "No text, captions, logos, watermarks or UI in the image. Visual style: " + input.style,
+  ].join("\n");
+  const user = "STORY BIBLE:\n" + JSON.stringify(input.storyBible) +
+    "\nCANONICAL DAY:\n" + JSON.stringify(input.day) +
+    "\nNarration language: " + input.language +
+    "\nCreate exactly three visually distinct but continuity-consistent cinematic shots.";
+  const generated = await generateJson(system, user);
+  const rawScenes = Array.isArray(generated.data.scenes) ? generated.data.scenes : [];
+  if (rawScenes.length !== 3) throw new Error("The storyboard model must return exactly three scenes.");
+  const scenes = rawScenes.map((value, index) => {
+    const raw = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+    const visualPrompt = clean(raw.visualPrompt);
+    if (visualPrompt.length < 30) throw new Error("A scene visual prompt is incomplete.");
+    return {
+      scene: index + 1,
+      purpose: clean(raw.purpose, ["Opening", "Key action", "Consequence"][index]),
+      narrationExcerpt: clean(raw.narrationExcerpt),
+      visualPrompt,
+      camera: clean(raw.camera, "Cinematic medium shot"),
+      continuityAnchor: clean(raw.continuityAnchor),
+    };
+  });
+  return {
+    day: input.day.day,
+    scenes,
+    generatedAt: new Date().toISOString(),
+    provider: generated.provider,
+    model: generated.model,
+  };
+}
+
 /**
  * Produces exactly 100 daily story entries and ten Shorts recaps.
  * The daily entries are the source of truth; the long video is compiled from
