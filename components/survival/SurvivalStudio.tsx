@@ -359,7 +359,7 @@ export function SurvivalStudio() {
                 <h3 className="mb-2 text-sm font-semibold text-neutral-900">Daily story · {selected.days.length} days</h3>
                 <div className="max-h-[34rem] space-y-3 overflow-y-auto pr-1">
                   {selected.days.map((day) => <article key={day.day} className="rounded-xl border border-neutral-100 p-3">
-                    <h4 className="text-xs font-semibold text-neutral-800">Day {day.day} — {day.title}</h4>\n                    <p className="mt-1 text-xs text-neutral-500">Visual readiness: {selected.scenePacks?.[String(day.day)]?.scenes.filter((scene) => (scene.images?.length || 0) >= 2).length || 0}/5 scenes complete · 10 images minimum</p>
+                    <h4 className="text-xs font-semibold text-neutral-800">Day {day.day} — {day.title}</h4>\n                    <p className="mt-1 text-xs text-neutral-500">Visual readiness: {selected.scenePacks?.[String(day.day)]?.scenes.filter((scene) => (scene.images?.length || 0) >= 2).length || 0}/5 scenes complete · 10 images minimum</p>\n                    {selected.scenePacks?.[String(day.day)]?.audioPlan && <p className="mt-1 text-xs font-medium text-emerald-700">Image-aware audio plan prepared · ready for local TTS stage</p>}
                     <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-neutral-600">{day.narration}</p>
                     {day.continuityNotes.length > 0 && <p className="mt-2 text-xs leading-5 text-neutral-400">Continuity: {day.continuityNotes.join(" · ")}</p>}
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -379,23 +379,47 @@ export function SurvivalStudio() {
                           scene={scene.scene}
                           images={scene.images || []}
                           onUploaded={(images) => {
-                            setSelected((current) => {
-                              if (!current) return current;
-                              const currentPack = current.scenePacks[String(day.day)];
-                              if (!currentPack) return current;
-                              return {
-                                ...current,
-                                scenePacks: {
-                                  ...current.scenePacks,
-                                  [String(day.day)]: {
-                                    ...currentPack,
-                                    scenes: currentPack.scenes.map((item) =>
-                                      item.scene === scene.scene ? { ...item, images } : item,
-                                    ),
-                                  },
-                                },
-                              };
-                            });
+                            const currentPack = selected.scenePacks[String(day.day)];
+                            if (!currentPack) return;
+                            const updatedPack: StoryScenePack = {
+                              ...currentPack,
+                              scenes: currentPack.scenes.map((item) =>
+                                item.scene === scene.scene ? { ...item, images } : item,
+                              ),
+                            };
+                            setSelected((current) => current ? {
+                              ...current,
+                              scenePacks: { ...current.scenePacks, [String(day.day)]: updatedPack },
+                            } : current);
+
+                            const allScenesReady = updatedPack.scenes.length === 5 &&
+                              updatedPack.scenes.every((item) => (item.images?.length || 0) >= 2);
+                            if (allScenesReady && !updatedPack.audioPlan) {
+                              setMessage("All five scenes have at least two analyzed images. Preparing the image-aware audio plan…");
+                              void fetch(
+                                "/api/survival/stories/" + encodeURIComponent(selected.id) +
+                                  "/days/" + day.day + "/audio-plan",
+                                { method: "POST" },
+                              ).then(async (response) => {
+                                const payload = await response.json();
+                                if (!response.ok || !payload.ok) throw new Error(payload.error || "Audio planning failed.");
+                                setSelected((current) => {
+                                  if (!current) return current;
+                                  const latestPack = current.scenePacks[String(day.day)];
+                                  if (!latestPack) return current;
+                                  return {
+                                    ...current,
+                                    scenePacks: {
+                                      ...current.scenePacks,
+                                      [String(day.day)]: { ...latestPack, audioPlan: payload.audioPlan },
+                                    },
+                                  };
+                                });
+                                setMessage("Day " + day.day + " is image-complete. Its image-aware audio plan is ready for local narration and editing.");
+                              }).catch((error) => {
+                                setMessage(error instanceof Error ? error.message : "Could not prepare the audio plan.");
+                              });
+                            }
                           }}
                         />
                       </div>)}
