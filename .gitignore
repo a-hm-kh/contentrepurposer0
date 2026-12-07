@@ -37,3 +37,6 @@ next-env.d.ts
 # Google OAuth client secrets (downloaded from Google Cloud Console)
 client_secret*.json
 *client_secret*.json
+
+# Auto Survival Local Studio data (private stories and uploaded images)
+/local-auto-survival/data/
