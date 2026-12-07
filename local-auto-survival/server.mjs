@@ -53,7 +53,7 @@ async function createRenderSoundAssets(projectId,items,folder,totalDuration,{sou
  const effects=[];
  for(let i=0;i<items.length;i++){
   const item=items[i],relative=path.join(folder,"effect-"+String(i+1).padStart(2,"0")+".wav"),absolute=path.join(DATA,projectId,relative);
-  const made=createEffectWav(item.duration,soundEffects?(item.soundDesign||item.visualDescription||item.narration||""):"",item.mood||"");
+  const made=createEffectWav(item.duration,soundEffects?(item.soundDesign||item.visualDescription||item.narration||""):"",soundEffects?(item.mood||""):"");
   await fs.writeFile(absolute,made.buffer);item.effectPath=absolute;item.effectRelativePath=relative.replaceAll("\\","/");
   effects.push({index:i+1,tags:made.tags});
  }
