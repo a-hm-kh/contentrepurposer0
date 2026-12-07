@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { createEffectWav, createMusicWav, soundscapeMetadata } from "./soundscape.mjs";
 import { fileURLToPath } from "node:url";
 const ROOT=path.dirname(fileURLToPath(import.meta.url)), DATA=path.join(ROOT,"data","projects"), PUBLIC=path.join(ROOT,"public");
 const HOST="127.0.0.1", PORT=Number(process.env.AUTO_SURVIVAL_PORT||4177), MAX_BODY=18*1024*1024;
@@ -46,6 +47,21 @@ function runPowerShell(args,inputText=""){
 }
 function wavDuration(bytes){try{const b=bytes;let offset=12,byteRate=0,dataSize=0;while(offset+8<=b.length){const id=b.toString("ascii",offset,offset+4),size=b.readUInt32LE(offset+4);if(id==="fmt "&&size>=16)byteRate=b.readUInt32LE(offset+8+8);if(id==="data")dataSize=size;offset+=8+size+(size%2)}return byteRate>0&&dataSize>0?Math.round(dataSize/byteRate*100)/100:null}catch{return null}}
 function requireBuffer(file){return Buffer.from(file)}
+
+async function createRenderSoundAssets(projectId,items,folder,totalDuration,{soundEffects=true,music=true}={}){
+ const root=path.join(DATA,projectId,folder);await fs.mkdir(root,{recursive:true});
+ const effects=[];
+ for(let i=0;i<items.length;i++){
+  const item=items[i],relative=path.join(folder,"effect-"+String(i+1).padStart(2,"0")+".wav"),absolute=path.join(DATA,projectId,relative);
+  const made=createEffectWav(item.duration,soundEffects?(item.soundDesign||item.visualDescription||item.narration||""):"",item.mood||"");
+  await fs.writeFile(absolute,made.buffer);item.effectPath=absolute;item.effectRelativePath=relative.replaceAll("\\","/");
+  effects.push({index:i+1,tags:made.tags});
+ }
+ let musicPath=null,musicRelativePath=null;
+ if(music){musicRelativePath=path.join(folder,"original-ambient-music.wav").replaceAll("\\","/");musicPath=path.join(DATA,projectId,musicRelativePath);await fs.writeFile(musicPath,createMusicWav(totalDuration,items.map(x=>x.mood||"survival").join(" ")))}
+ return {effects,musicPath,musicRelativePath,metadata:{effectsEnabled:!!soundEffects,musicEnabled:!!music,source:"original local procedural audio",effectLayers:effects}};
+}
+
 
 
 const FFMPEG=process.env.AUTO_SURVIVAL_FFMPEG||"ffmpeg";
