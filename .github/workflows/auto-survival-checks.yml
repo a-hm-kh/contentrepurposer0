@@ -34,7 +34,11 @@ jobs:
         run: |
           node --check local-auto-survival/server.mjs
           node --check local-auto-survival/soundscape.mjs
-      - name: Test procedural audio generation
-        run: node --test local-auto-survival/scripts/soundscape.test.mjs
+      - name: Install FFmpeg for render integration test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Test procedural audio and FFmpeg rendering
+        run: node --test local-auto-survival/scripts/soundscape.test.mjs local-auto-survival/scripts/ffmpeg-smoke.test.mjs
       - name: Check local studio UI syntax
         run: node local-auto-survival/scripts/check-ui.mjs
