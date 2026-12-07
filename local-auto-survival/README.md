@@ -35,7 +35,8 @@ No image-generation API, hosted database, login, cloud storage, paid vision API,
 - Each scene requires at least two images before the day can be analyzed.
 - Local Ollama vision analysis stores a visual description, narration-to-image match, suggested spoken line, environmental sound design, mood, duration, and confidence for each image.
 - The narration timeline uses the image-specific lines and sound-design notes produced by vision analysis.
-- The timeline is metadata only at this stage. Local speech synthesis, subtitle timing, FFmpeg rendering, integration with the existing 100-day text generator, ten Shorts, and the final long video are still future work.
+- On Windows, the app can use built-in System.Speech voices to generate one local WAV voiceover clip per image. No paid TTS API is used; available languages and voice quality depend on the voices installed in Windows.
+- The audio clips are generated locally, but subtitle timing, FFmpeg rendering, integration with the existing 100-day text generator, ten Shorts, and the final long video are still future work.
 - YouTube publishing is not included.
 
 ## Requirements
