@@ -9,7 +9,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-node -e "if(Number(process.versions.node.split('.')[0])^<22)process.exit(1)"
+node -e "if(Number(process.versions.node.split('.')[0])<22)process.exit(1)"
 if errorlevel 1 (
   echo Your Node.js version is too old. Install Node.js 22 LTS or newer.
   pause
