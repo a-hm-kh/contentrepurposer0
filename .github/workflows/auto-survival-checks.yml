@@ -1,0 +1,44 @@
+name: Auto Survival checks
+
+on:
+  push:
+    branches:
+      - main
+      - feature/auto-survival-100-day-stories
+  pull_request:
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/app?schema=public
+          DIRECT_URL: postgresql://postgres:postgres@localhost:5432/app?schema=public
+      - name: Validate Prisma schema
+        run: npx prisma validate
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/app?schema=public
+          DIRECT_URL: postgresql://postgres:postgres@localhost:5432/app?schema=public
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Check local studio server and audio module syntax
+        run: |
+          node --check local-auto-survival/server.mjs
+          node --check local-auto-survival/soundscape.mjs
+      - name: Install FFmpeg for render integration test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Test procedural audio and FFmpeg rendering
+        run: node --test local-auto-survival/scripts/soundscape.test.mjs local-auto-survival/scripts/ffmpeg-smoke.test.mjs
+      - name: Check local studio UI syntax
+        run: node local-auto-survival/scripts/check-ui.mjs

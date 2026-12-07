@@ -76,6 +76,18 @@ export default async function DashboardPage() {
 
         <div className="mt-12 grid gap-4 lg:grid-cols-3">
           <Link
+            href="/dashboard/survival"
+            className="surface group p-6 transition hover:border-neutral-300"
+          >
+            <p className="text-sm font-semibold tracking-tight text-neutral-950">
+              Auto Survival
+            </p>
+            <p className="mt-1 text-[13px] leading-6 text-neutral-500">
+              Create connected 100-day survival stories, ten Shorts recaps and one long-form script.
+            </p>
+          </Link>
+
+          <Link
             href="/dashboard/library"
             className="surface group p-6 transition hover:border-neutral-300"
           >

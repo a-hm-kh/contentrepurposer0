@@ -291,7 +291,7 @@ async function callChatText(
     model,
     messages,
     temperature: 0.6,
-    max_tokens: 1_500,
+    max_tokens: 8_000,
     ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
   };
 
@@ -346,7 +346,7 @@ export async function runGeminiText(
       contents: [{ role: "user", parts: [{ text: user }] }],
       generationConfig: {
         temperature: 0.6,
-        maxOutputTokens: 1_500,
+        maxOutputTokens: 8_000,
         ...(jsonMode ? { responseMimeType: "application/json" } : {}),
       },
     }),
