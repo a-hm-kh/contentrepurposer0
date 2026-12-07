@@ -36,7 +36,7 @@ The model processes image bytes locally through Ollama. This feature does not se
 The default model can be changed by setting \`AUTO_SURVIVAL_VISION_MODEL\` before launching the server.
 
 
-## Competitor learning (originality-first)
+## Local sound effects and music (no paid assets)\n\nDay renders include two enabled-by-default controls: **Add generated environmental sound effects** and **Add original ambient music**. Effects are synthesized from scratch as WAV files on the computer, using broad cues found in the image-analysis notes; music is a newly synthesized ambient bed shaped by the mood tags. You can turn either track off before rendering. Ten-day Shorts also use the generated effects and music by default. These are intentionally stylized procedural sounds, not realistic recordings, and should be listened to and adjusted before publishing. No sound libraries, cloud audio APIs, subscriptions or copyrighted music are required.\n\n## Competitor learning (originality-first)
 
 Open `http://127.0.0.1:4177/competitors.html` from the running Local Studio, paste a public YouTube channel URL (a handle URL such as `https://www.youtube.com/@channel` or canonical `/channel/UC…` URL), then choose **Analyze channel**. The app reads up to 15 recent entries from the channel's public YouTube RSS feed: titles, publication dates and descriptions. It sends only that public metadata to the locally running Ollama text model and stores a reusable learning profile in `data/competitor-learning.json`.
 
@@ -59,7 +59,7 @@ No image-generation API, hosted database, login, cloud storage, paid vision API,
 - On Windows, the app can use built-in System.Speech voices to generate one local WAV voiceover clip per image. No paid TTS API is used; available languages and voice quality depend on the voices installed in Windows.
 - FFmpeg can render an analyzed day into a vertical 9:16 or landscape 16:9 MP4, with a matching SRT subtitle sidecar. Rendering uses only local files and the locally installed FFmpeg executable.
 - FFmpeg renders day videos and ten-day Shorts locally; the long-video assembler requires all 100 landscape day renders. The local workspace story writer is separate from the existing Next.js text generator.
-- Sound-design suggestions are currently stored as timeline metadata; the renderer does not yet mix separate sound-effect or music tracks. YouTube publishing is not included.
+- The renderer now synthesizes original environmental sound layers locally (e.g. wind, rain, fire, water, footsteps, impacts and nature ambience) from the vision model's scene notes, and generates an original procedural ambient music bed. These are synthesized effects/music, not field recordings or downloaded stock tracks. Unknown visual/audio context produces silence rather than an invented specific effect. Day and Short renders mix voice, effects and music through FFmpeg; day rendering exposes independent on/off controls. Long-video assembly concatenates the already mixed landscape day videos. YouTube publishing is not included.
 
 ## Requirements
 
