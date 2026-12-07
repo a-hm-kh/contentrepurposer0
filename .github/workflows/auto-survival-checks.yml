@@ -32,3 +32,5 @@ jobs:
         run: npm run typecheck
       - name: Check local studio server syntax
         run: node --check local-auto-survival/server.mjs
+      - name: Check local studio UI syntax
+        run: node local-auto-survival/scripts/check-ui.mjs
