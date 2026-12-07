@@ -167,7 +167,7 @@ const server=http.createServer(async(req,res)=>{try{
    concat.push("[v"+i+"][a"+i+"]");
   }
   filters.push(concat.join("")+"concat=n=10:v=1:a=1[outv][outa]");
-  if(music){const musicInput=items.length*3;args.push("-i",soundAssets.musicPath);filters.push("[outa]["+musicInput+":a]aresample=48000,volume=0.16,amix=inputs=2:duration=first:weights='1 0.22':normalize=0,alimiter=limit=0.96[finala]")}
+  if(music){const musicInput=items.length*3;args.push("-i",soundAssets.musicPath);filters.push("[outa]aresample=48000,volume=1[baseaudio]");filters.push("["+musicInput+":a]aresample=48000,volume=0.16[musicbed]");filters.push("[baseaudio][musicbed]amix=inputs=2:duration=first:weights='1 0.22':normalize=0,alimiter=limit=0.96[finala]")}
   const dir=path.join(DATA,id,"renders");await fs.mkdir(dir,{recursive:true});
   const videoPath=path.join(dir,"short-"+String(episode).padStart(2,"0")+".mp4"),srtPath=path.join(dir,"short-"+String(episode).padStart(2,"0")+".srt");
   let cursor=0;const srt=items.map((x,i)=>{const start=cursor;cursor+=x.duration;return(i+1)+"\n"+srtTime(start)+" --> "+srtTime(cursor)+"\n"+x.narration.replace(/[\r\n]+/g," ").trim()+"\n"}).join("\n");
@@ -209,7 +209,7 @@ function srtSeconds(value){const m=String(value).match(/^(\d{2}):(\d{2}):(\d{2})
    concat.push("[v"+i+"][a"+i+"]");
   }
   filters.push(concat.join("")+"concat=n="+items.length+":v=1:a=1[outv][outa]");
-  if(music){const musicInput=items.length*3;args.push("-i",soundAssets.musicPath);filters.push("[outa]["+musicInput+":a]aresample=48000,volume=0.16,amix=inputs=2:duration=first:weights='1 0.22':normalize=0,alimiter=limit=0.96[finala]")}
+  if(music){const musicInput=items.length*3;args.push("-i",soundAssets.musicPath);filters.push("[outa]aresample=48000,volume=1[baseaudio]");filters.push("["+musicInput+":a]aresample=48000,volume=0.16[musicbed]");filters.push("[baseaudio][musicbed]amix=inputs=2:duration=first:weights='1 0.22':normalize=0,alimiter=limit=0.96[finala]")}
   const renderDir=path.join(DATA,id,"renders");await fs.mkdir(renderDir,{recursive:true});
   const suffix=aspect==="16:9"?"landscape":"vertical",videoName="day-"+String(day).padStart(3,"0")+"-"+suffix+".mp4",videoPath=path.join(renderDir,videoName),srtName="day-"+String(day).padStart(3,"0")+".srt",srtPath=path.join(renderDir,srtName);
   let cursor=0;const captions=items.map((item,index)=>{const start=cursor;cursor+=item.duration;return(index+1)+"\n"+srtTime(start)+" --> "+srtTime(cursor)+"\n"+item.narration.replace(/[\r\n]+/g," ").trim()+"\n"}).join("\n");
