@@ -28,7 +28,7 @@ The app can analyze each uploaded image with Ollama running on the same computer
 1. Install Ollama from https://ollama.com/download.
 2. Open a terminal and run \`ollama pull qwen2.5vl:3b\` once to download the default vision model.
 3. Keep Ollama running. The app checks its local endpoint at \`127.0.0.1:11434\`.
-4. In Local Studio, click **Analyze all 10+ images locally** for a day.
+4. In Local Studio, upload the two images for every one of the five scenes. With the default auto-processing checkbox enabled, the app starts image analysis, creates image-specific narration, generates local voice clips, and renders both vertical and landscape day videos once all ten required images are present. You can disable this and run each step manually.
 5. The model describes visible content, checks whether it matches the scene prompt and narration, proposes image-specific spoken narration, and suggests environmental sound effects and image duration.
 
 The model processes image bytes locally through Ollama. This feature does not send images to Google Flow, Gemini, OpenAI, or a hosted database. The model download requires disk space, and inference speed depends on the computer's RAM/CPU/GPU. Image analysis will remain unavailable until Ollama and the model are installed.
@@ -46,11 +46,11 @@ No image-generation API, hosted database, login, cloud storage, paid vision API,
 - Local project creation and persistence, 100-day story generation in ten-day blocks, one recap per block, five storyboard scenes per day, two image prompts per scene, and PNG/JPEG/WebP uploads.
 - Each scene requires at least two images before the day can be analyzed.
 - Local Ollama vision analysis stores a visual description, narration-to-image match, suggested spoken line, environmental sound design, mood, duration, and confidence for each image.
-- The narration timeline uses the image-specific lines and sound-design notes produced by vision analysis.
+- The narration timeline uses the image-specific lines and sound-design notes produced by vision analysis. After the final required image for a day is uploaded, automatic processing can run analysis, narration planning, offline voiceover, and both day-video formats; at days 10, 20, …, 100 it also creates and renders the matching ten-day Short. At day 100 it assembles the full landscape long video when all 100 day renders are ready.
 - On Windows, the app can use built-in System.Speech voices to generate one local WAV voiceover clip per image. No paid TTS API is used; available languages and voice quality depend on the voices installed in Windows.
 - FFmpeg can render an analyzed day into a vertical 9:16 or landscape 16:9 MP4, with a matching SRT subtitle sidecar. Rendering uses only local files and the locally installed FFmpeg executable.
 - FFmpeg renders day videos and ten-day Shorts locally; the long-video assembler requires all 100 landscape day renders. The local workspace story writer is separate from the existing Next.js text generator.
-- YouTube publishing is not included.
+- Sound-design suggestions are currently stored as timeline metadata; the renderer does not yet mix separate sound-effect or music tracks. YouTube publishing is not included.
 
 ## Requirements
 
