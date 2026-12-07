@@ -30,7 +30,11 @@ jobs:
           DIRECT_URL: postgresql://postgres:postgres@localhost:5432/app?schema=public
       - name: TypeScript check
         run: npm run typecheck
-      - name: Check local studio server syntax
-        run: node --check local-auto-survival/server.mjs
+      - name: Check local studio server and audio module syntax
+        run: |
+          node --check local-auto-survival/server.mjs
+          node --check local-auto-survival/soundscape.mjs
+      - name: Test procedural audio generation
+        run: node --test local-auto-survival/scripts/soundscape.test.mjs
       - name: Check local studio UI syntax
         run: node local-auto-survival/scripts/check-ui.mjs
