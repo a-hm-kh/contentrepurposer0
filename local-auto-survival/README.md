@@ -1,30 +1,47 @@
 # Auto Survival Local Studio
 
-An isolated local-first workspace. It does not replace or modify the existing Next.js website.
+A separate, local-first workspace. It does not replace or modify the existing Next.js website.
 
 ## Start on Windows
 
 1. Install Node.js 22 LTS.
-2. Double-click Start-Auto-Survival.bat.
+2. Double-click \`Start-Auto-Survival.bat\`.
 3. The browser opens at http://127.0.0.1:4177.
-4. Create a project, add day/scene prompts, create images in Google Flow, then upload them here.
+4. Create a project, save five scene prompts for a day, create images in Google Flow, then upload at least two images per scene.
 
-## Local data
+## Local image understanding (no cloud vision API)
 
-Projects and images are written under data/projects/. This folder is ignored by Git. The local server binds only to 127.0.0.1 and is not exposed to the internet or Wi-Fi network.
+The app can analyze each uploaded image with Ollama running on the same computer.
+
+1. Install Ollama from https://ollama.com/download.
+2. Open a terminal and run \`ollama pull qwen2.5vl:3b\` once to download the default vision model.
+3. Keep Ollama running. The app checks its local endpoint at \`127.0.0.1:11434\`.
+4. In Local Studio, click **Analyze all 10+ images locally** for a day.
+5. The model describes visible content, checks whether it matches the scene prompt and narration, proposes image-specific spoken narration, and suggests environmental sound effects and image duration.
+
+The model processes image bytes locally through Ollama. This feature does not send images to Google Flow, Gemini, OpenAI, or a hosted database. The model download requires disk space, and inference speed depends on the computer's RAM/CPU/GPU. Image analysis will remain unavailable until Ollama and the model are installed.
+
+The default model can be changed by setting \`AUTO_SURVIVAL_VISION_MODEL\` before launching the server.
+
+## Local data and privacy
+
+Projects and uploaded images are written under \`local-auto-survival/data/projects/\`. This directory is ignored by Git. The server binds only to \`127.0.0.1\` and is not exposed to the internet or your Wi-Fi network.
+
+No image-generation API, hosted database, login, cloud storage, paid vision API, or speech API is enabled in this local workspace. Google Flow remains the manual image-generation step.
 
 ## Current implementation boundary
 
-- Local project metadata and image files are stored on this computer.
-- Five scenes per day are supported.
-- Each scene requires at least two uploaded images before an audio timeline can be created.
-- The timeline currently allocates each scene narration excerpt across its images and stores image paths. It does not yet synthesize speech or render video.
-- Visual AI analysis is not enabled in this first local shell. Do not send images to a remote model until provider free-tier eligibility and any possible charges are reviewed.
-- Google Flow remains the manual image-generation step.
+- Local project creation and persistence, day narration, five storyboard scene slots per day, prompt saving, and PNG/JPEG/WebP uploads.
+- Each scene requires at least two images before the day can be analyzed.
+- Local Ollama vision analysis stores a visual description, narration-to-image match, suggested spoken line, environmental sound design, mood, duration, and confidence for each image.
+- The narration timeline uses the image-specific lines and sound-design notes produced by vision analysis.
+- The timeline is metadata only at this stage. Local speech synthesis, subtitle timing, FFmpeg rendering, integration with the existing 100-day text generator, ten Shorts, and the final long video are still future work.
+- YouTube publishing is not included.
 
 ## Requirements
 
 - Node.js 22 or newer.
-- No npm packages, hosted database, login, paid image API, or cloud storage required.
+- Ollama and the \`qwen2.5vl:3b\` model for local image analysis (optional for project setup/upload, required for image analysis).
+- No npm packages are required by this local workspace.
 
-Back up data/projects/ to another local drive. Never commit that folder or API keys to GitHub.
+Back up \`data/projects/\` to another local drive. Never commit this folder or API keys to GitHub.
