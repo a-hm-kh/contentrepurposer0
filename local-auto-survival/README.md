@@ -36,7 +36,11 @@ The model processes image bytes locally through Ollama. This feature does not se
 The default model can be changed by setting \`AUTO_SURVIVAL_VISION_MODEL\` before launching the server.
 
 
-## Local sound effects and music (no paid assets)\n\nDay renders include two enabled-by-default controls: **Add generated environmental sound effects** and **Add original ambient music**. Effects are synthesized from scratch as WAV files on the computer, using broad cues found in the image-analysis notes; music is a newly synthesized ambient bed shaped by the mood tags. You can turn either track off before rendering. Ten-day Shorts also use the generated effects and music by default. These are intentionally stylized procedural sounds, not realistic recordings, and should be listened to and adjusted before publishing. No sound libraries, cloud audio APIs, subscriptions or copyrighted music are required.\n\n## Competitor learning (originality-first)
+## Local sound effects and music (no paid assets)
+
+Day renders include two enabled-by-default controls: **Add generated environmental sound effects** and **Add original ambient music**. Effects are synthesized from scratch as WAV files on the computer, using broad cues found in the image-analysis notes; music is a newly synthesized ambient bed shaped by the mood tags. You can turn either track off before rendering. Ten-day Shorts also use the generated effects and music by default. These are intentionally stylized procedural sounds, not realistic recordings, and should be listened to and adjusted before publishing. No sound libraries, cloud audio APIs, subscriptions or copyrighted music are required.
+
+## Competitor learning (originality-first)
 
 Open `http://127.0.0.1:4177/competitors.html` from the running Local Studio, paste a public YouTube channel URL (a handle URL such as `https://www.youtube.com/@channel` or canonical `/channel/UC…` URL), then choose **Analyze channel**. The app reads up to 15 recent entries from the channel's public YouTube RSS feed: titles, publication dates and descriptions. It sends only that public metadata to the locally running Ollama text model and stores a reusable learning profile in `data/competitor-learning.json`.
 
