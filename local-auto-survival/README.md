@@ -56,7 +56,7 @@ No image-generation API, hosted database, login, cloud storage, paid vision API,
 
 - Node.js 22 or newer.
 - FFmpeg installed and available on PATH for video rendering (or set `AUTO_SURVIVAL_FFMPEG` to its executable path).
-- Ollama and the \`qwen2.5vl:3b\` model for local image analysis (optional for project setup/upload, required for image analysis).
+- Ollama, the `qwen2.5:7b` text model for story/storyboard generation, and the `qwen2.5vl:3b` vision model for image analysis (both models are downloaded locally).
 - No npm packages are required by this local workspace.
 
 Back up \`data/projects/\` to another local drive. Never commit this folder or API keys to GitHub.
