@@ -35,6 +35,15 @@ The model processes image bytes locally through Ollama. This feature does not se
 
 The default model can be changed by setting \`AUTO_SURVIVAL_VISION_MODEL\` before launching the server.
 
+
+## Competitor learning (originality-first)
+
+Open `http://127.0.0.1:4177/competitors.html` from the running Local Studio, paste a public YouTube channel URL (a handle URL such as `https://www.youtube.com/@channel` or canonical `/channel/UC…` URL), then choose **Analyze channel**. The app reads up to 15 recent entries from the channel's public YouTube RSS feed: titles, publication dates and descriptions. It sends only that public metadata to the locally running Ollama text model and stores a reusable learning profile in `data/competitor-learning.json`.
+
+The profile extracts broad, transferable principles: hook approaches, title patterns, storytelling techniques, visual packaging lessons, content opportunities and creative rules. The saved rules are included in future ten-day story-generation prompts. They are guidance, not copied source material: the model is explicitly instructed not to reproduce competitor titles, scripts, scenes, characters or thumbnails. Re-analyze a channel when you want to refresh the profile; the newest analyzed channel becomes the active profile.
+
+**Important evidence boundary:** this first version analyzes public RSS metadata only. It does not download or watch videos, fetch transcripts, inspect comments, or access view counts, click-through rates or audience retention. It cannot prove why a video performed well. Do not interpret its strategic suggestions as measured performance data. The feature requires internet access for YouTube's public channel page/feed and Ollama running locally for the analysis. No paid API is used.
+
 ## Local data and privacy
 
 Projects and uploaded images are written under \`local-auto-survival/data/projects/\`. This directory is ignored by Git. The server binds only to \`127.0.0.1\` and is not exposed to the internet or your Wi-Fi network.
