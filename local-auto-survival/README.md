@@ -14,7 +14,7 @@ A separate, local-first workspace. It does not replace or modify the existing Ne
 The app uses a local Ollama text model to create the story in ten-day blocks. The first block creates the story bible; each following block continues from the same bible and the previous canonical days. It also generates one ten-day Short recap per block. For each day, the storyboard generator creates five scenes and two separate, consecutive Google Flow image prompts per scene (ten image prompts per day).
 
 1. Install Ollama from https://ollama.com/download.
-2. Download the default text model with `ollama pull qwen2.5:7b`.
+2. Double-click `Setup-Local-AI.bat` to download both local models (several GB of downloads).
 3. Keep Ollama running and click **Generate next 10 days locally** in the project.
 4. For each generated day, click **Generate five detailed scene prompts**.
 5. Copy the two prompts for each scene into Google Flow, generate the images manually, and upload each image into its matching prompt slot.
