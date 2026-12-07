@@ -9,6 +9,18 @@ A separate, local-first workspace. It does not replace or modify the existing Ne
 3. The browser opens at http://127.0.0.1:4177.
 4. Create a project, save five scene prompts for a day, create images in Google Flow, then upload at least two images per scene.
 
+## Local story and storyboard generation
+
+The app uses a local Ollama text model to create the story in ten-day blocks. The first block creates the story bible; each following block continues from the same bible and the previous canonical days. It also generates one ten-day Short recap per block. For each day, the storyboard generator creates five scenes and two separate, consecutive Google Flow image prompts per scene (ten image prompts per day).
+
+1. Install Ollama from https://ollama.com/download.
+2. Download the default text model with `ollama pull qwen2.5:7b`.
+3. Keep Ollama running and click **Generate next 10 days locally** in the project.
+4. For each generated day, click **Generate five detailed scene prompts**.
+5. Copy the two prompts for each scene into Google Flow, generate the images manually, and upload each image into its matching prompt slot.
+
+The default text model can be changed with `AUTO_SURVIVAL_TEXT_MODEL`. Generation quality and speed depend on the computer's RAM/CPU/GPU. The local model may occasionally return invalid or incomplete structured output; the app validates each block and asks you to retry rather than saving an incomplete ten-day block.
+
 ## Local image understanding (no cloud vision API)
 
 The app can analyze each uploaded image with Ollama running on the same computer.
@@ -31,7 +43,7 @@ No image-generation API, hosted database, login, cloud storage, paid vision API,
 
 ## Current implementation boundary
 
-- Local project creation and persistence, day narration, five storyboard scene slots per day, prompt saving, and PNG/JPEG/WebP uploads.
+- Local project creation and persistence, 100-day story generation in ten-day blocks, one recap per block, five storyboard scenes per day, two image prompts per scene, and PNG/JPEG/WebP uploads.
 - Each scene requires at least two images before the day can be analyzed.
 - Local Ollama vision analysis stores a visual description, narration-to-image match, suggested spoken line, environmental sound design, mood, duration, and confidence for each image.
 - The narration timeline uses the image-specific lines and sound-design notes produced by vision analysis.
