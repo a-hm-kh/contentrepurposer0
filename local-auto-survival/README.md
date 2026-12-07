@@ -49,7 +49,7 @@ No image-generation API, hosted database, login, cloud storage, paid vision API,
 - The narration timeline uses the image-specific lines and sound-design notes produced by vision analysis.
 - On Windows, the app can use built-in System.Speech voices to generate one local WAV voiceover clip per image. No paid TTS API is used; available languages and voice quality depend on the voices installed in Windows.
 - FFmpeg can render an analyzed day into a vertical 9:16 or landscape 16:9 MP4, with a matching SRT subtitle sidecar. Rendering uses only local files and the locally installed FFmpeg executable.
-- FFmpeg currently renders one day at a time. Automated assembly of the ten 10-day Shorts and the final 100-day long video, plus integration with the existing 100-day text generator, are still future work.
+- FFmpeg renders day videos and ten-day Shorts locally; the long-video assembler requires all 100 landscape day renders. The local workspace story writer is separate from the existing Next.js text generator.
 - YouTube publishing is not included.
 
 ## Requirements
